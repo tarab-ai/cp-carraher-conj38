@@ -1,0 +1,10 @@
+name = "Conj38"
+defaultTargets = ["Conj38"]
+
+[[require]]
+name = "mathlib"
+git = "https://github.com/leanprover-community/mathlib4"
+rev = "v4.36.0"
+
+[[lean_lib]]
+name = "Conj38"
