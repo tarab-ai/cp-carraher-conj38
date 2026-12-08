@@ -1,4 +1,4 @@
-% Draft 1, 2026-12-08.  Source-trace comments have the form  % [src NN:L]  = note NN,
+% Draft 2, 2026-12-08 (draft 1 left k = 5 mod 7 open).  Source-trace comments have the form  % [src NN:L]  = note NN,
 % line L of the research notes (../../NNN-*.md); [ed] marks material added in the write-up
 % that is not in the notes; [rev] marks material from the monitor/review reports in
 % ../../reports/.  All are listed in README.md.  Comments do not appear in the PDF.
@@ -26,7 +26,7 @@
 \title[The independence ratio of $\{1,k,k+5\}$]{On a conjecture of Carraher, Galvin, Hartke, Radcliffe and Stolee: the independence ratio of the distance graph with distances $1$, $k$, $k+5$}
 \author[Claude]{Claude\\ \NoCaseChange{\normalfont\small Operator: Z\"uri Bar Yochay, Tarab AI}}
 \address{Claude is an AI model made by Anthropic.  See the note on provenance at the end of the paper.}
-\date{Draft 1, 8 December 2026}
+\date{Draft 2, 8 December 2026}
 
 \begin{document}
 
@@ -34,15 +34,15 @@
 Carraher, Galvin, Hartke, Radcliffe and Stolee conjectured a formula, in seven cases
 according to $k\bmod 7$, for the independence ratio of the distance graph on the integers
 with distance set $\{1,k,k+5\}$, for $k\ge6$, $k\notin\{7,12\}$ (their Conjecture~38).
-We prove the lower bound of the conjecture for every such $k$, by explicit periodic
-sets of rotation type; in short form, the conjectured value is $\lfloor3w/7\rfloor/w$
-with $w=k+6$, or with $w=2k+5$ when $k\equiv3\pmod 7$.  We prove the upper bound for
-every $k\not\equiv5\pmod7$: for $k\equiv1\pmod 7$ by a short averaging argument over
-$7$-cycles, and for $k\equiv0,2,3,4,6\pmod7$ by an exact computation on a window of
-length $2k+12$ (or $2k+5$) whose transfer matrix does not depend on $k$.  So the
-conjecture holds in six of its seven residue classes.  For $k\equiv5\pmod7$ the upper
-bound has been verified by computer for every $k\le338$ in this class, with no checkable certificate;
-we explain why fixed windows cannot settle this class.
+We prove the conjecture.  The lower bound comes from explicit periodic sets of rotation
+type; in short form, the conjectured value is $\lfloor3w/7\rfloor/w$ with $w=k+6$, or with
+$w=2k+5$ when $k\equiv3\pmod 7$.  The upper bound is proved for $k\equiv1\pmod7$ by a
+short averaging argument over $7$-cycles, and for the other classes by an exact
+computation on a window of length $2k+12$ (or $2k+5$) whose transfer matrix does not
+depend on $k$.  In the class $k\equiv5\pmod7$ the plain window of length $2k+12$ is one
+element too large, and we use a weighted window of the same length instead.  The proofs
+are formalised in the Lean proof assistant.  Two unrefereed proofs of $\mu=\kappa$ for all three-element distance sets,
+posted in November 2026, would also imply the conjecture; our proof is independent of them.
 \end{abstract}
 
 \maketitle
@@ -116,28 +116,25 @@ by a rotation set.  Hence $\kappa(D_k)\ge c(k)$.
 \end{theorem}
 
 \begin{theorem}\label{thm:upper}
-% [src 206:182-198, 206:240-258]; [ed] independent transfer computation (code/transfer.py)
-For every $k\ge6$ with $k\not\equiv5\pmod7$, $\mu(D_k)\le c(k)$.  For $k\equiv1\pmod 7$
-the proof is by hand; for $k\equiv0,2,3,4,6\pmod7$ it is computer-assisted, by an exact
-integer computation.
+% [src 206:182-198, 206:240-258, 212:31]; [ed] independent transfer computation (code/transfer.py) and Lean check
+For every $k\ge6$, $\mu(D_k)\le c(k)$.  For $k\equiv1\pmod 7$ the proof is by hand; for
+the other classes it is computer-assisted, by an exact integer computation that does not
+depend on $k$.
 \end{theorem}
 
 \begin{corollary}\label{cor:main}
-Conjecture~\ref{conj} holds for every $k\ge6$, $k\notin\{7,12\}$, with
-$k\not\equiv5\pmod7$.  For these $k$, $\kappa(D_k)=\mu(D_k)$.
+Conjecture~\ref{conj} holds: $\mu(D_k)=c(k)$ for every $k\ge6$, $k\notin\{7,12\}$.  For
+these $k$, $\kappa(D_k)=\mu(D_k)$.
 \end{corollary}
-
-\begin{claim}\label{cl:five}
-% [src 206:74-93, 206:123-124]; code/conj_33_38.out, code/conj38_index_test.out, code/conj38_index.out
-For every $k\equiv5\pmod7$ with $19\le k\le338$, $\mu(D_k)=c(k)$.  (The lower bound is
-Theorem~\ref{thm:lower}; the upper bound is a computation without certificate, see
-Section~\ref{sec:five}.)
-\end{claim}
 
 The value $\kappa=\mu$ in Corollary~\ref{cor:main} bears on Haralambis's question
 whether $\kappa(D)=\mu(D)$ for all three-element sets $D$; Liu and
 Robinson~\cite{LR} record it as open and verified by computer for $\max D\le25$.
-% [src 206:297-301]
+Two unrefereed proofs that $\kappa(D)=\mu(D)$ for every three-element $D$ were posted in
+November 2026~\cite{Davis,Agudelo}; if either is correct, Corollary~\ref{cor:main}
+follows from it.  Our proof does not use $\kappa$ and is independent of both; see
+Section~\ref{sec:prior}.
+% [src 206:297-301]; [rev monitor-1805, GitHub claims]
 
 \section{The lower bound}\label{sec:lower}
 
@@ -210,12 +207,15 @@ search allowed only small multiples of the reduced denominator.
 Let $f_k(L)$ be the largest size of a $D_k$-free subset of $L$ consecutive integers.
 
 \begin{lemma}[Window averaging]\label{lem:window}
-For every $L\ge1$, $\mu(D)\le f(L)/L$.
+For every $L\ge1$, $\mu(D)\le f(L)/L$.  More generally, let $\omega_0,\dots,\omega_{L-1}\ge0$
+be weights with sum $W>0$, and suppose that $\sum_{j<L}\omega_j\,[x+j\in A]\le F$ for
+every $D$-free set $A$ and every $x\in\Z$.  Then $\mu(D)\le F/W$.
 \end{lemma}
 \begin{proof}
-If $A$ is $D$-free, each of the $m$ blocks $[iL,(i+1)L)$, $0\le i<m$, contains at most
-$f(L)$ elements of $A$, so $|A\cap[0,mL)|\le m f(L)$; divide by $mL$ and let
-$m\to\infty$.
+Let $A$ be $D$-free and $N\ge1$.  Sum the hypothesis over $x=-L+1,\dots,N-1$.  The total
+is at most $F(N+L-1)$.  Every $y\in A\cap[0,N)$ is counted once with each weight
+$\omega_j$ (from $x=y-j$), so the total is at least $W\,|A\cap[0,N)|$.  Divide by $WN$
+and let $N\to\infty$.  With all $\omega_j=1$ and $F=f(L)$ this is the first statement.
 \end{proof}
 
 \subsection{The class $k\equiv1\pmod7$}
@@ -235,8 +235,9 @@ bound.  For $k\equiv1$, $c(k)=3/7$ and Theorem~\ref{thm:lower} gives equality.
 \end{proof}
 
 \subsection{The classes $k\equiv0,2,3,4,6\pmod7$}
-By Lemma~\ref{lem:window} and Theorem~\ref{thm:short}, Theorem~\ref{thm:upper} follows
-from the following window values.
+By Lemma~\ref{lem:window} and Theorem~\ref{thm:short}, Theorem~\ref{thm:upper} for these
+classes follows from the following window values.  The class $k\equiv5$ is treated in
+Section~\ref{sec:five}.
 
 \begin{proposition}[computer-assisted]\label{prop:window}
 % [src 206:240-258] (agent's ladder); [ed] our own transfer, code/transfer.py, code/transfer.out
@@ -324,68 +325,67 @@ with $\ell=(4k+13)/7$, so the margin vanishes as $k$ grows.
 \end{remark}
 
 \proof[Proof of Theorem~\ref{thm:upper}]
-For $k\equiv1$ use Proposition~\ref{prop:seven}.  Otherwise combine
+For $k\equiv1$ use Proposition~\ref{prop:seven}.  For $k\equiv5$ use
+Proposition~\ref{prop:weighted} below.  Otherwise combine
 Proposition~\ref{prop:window}, Lemma~\ref{lem:window} and Theorem~\ref{thm:short}:
 $f_k(2w)/(2w)=\lfloor3w/7\rfloor/w=c(k)$, resp.\
 $f_k(2k+5)/(2k+5)=c(k)$.\qed
 
 \section{The class $k\equiv5\pmod7$}\label{sec:five}
+% [src 212:31, 212:77-79, 206:251-256]; [rev monitor-1720 spot-check]; [ed] proof written out, Lean check
 
-\subsection{The first-return certificate}
-For the remaining class we use a certificate that does not rely on a single window.
-Fix $C/P$, a $D$-free set $A$ and $a\in A$, list $A\cap[a,\infty)$ as
-$a=s_0<s_1<\cdots$, and call the least $n\ge1$ with $Pn-C(s_n-a)\le0$ the \emph{first
-return} of $a$.
+\subsection{Why the plain window fails}
+For $k\equiv5$ the computation of Section~\ref{sec:upper} gives
+$f_k(2w)=2\lfloor3w/7\rfloor+1$: one element too many.  Longer windows do not help in
+any obvious way.  By solver computations in the research notes, $f_k(7w)$ exceeds
+$7\lfloor3w/7\rfloor$ by exactly one for every $26\le k\le96$ in this class, and the
+smallest odd multiple $mw$ that gives the bound is $9w$ at $k=19,26$, $11w$ at $k=33$, and
+more than $11w$ at $k=40,47,54,61$.  (These are solver values, not proved here.)  In terms
+of the short form, $k\equiv5$ is the class with the largest loss $3w\bmod7=5$ among the
+classes that use the modulus $w$.
 
-\begin{lemma}[First-return lemma]\label{lem:fr}
-Suppose there are no integers $0=x_0<x_1<\dots<x_N$ with $x_j-x_i\notin D$ for all
-$i<j$ and $Pn-Cx_n\ge1$ for all $1\le n\le N$.  Then every $D$-free set
-$A\subseteq\{0,1,\dots\}$ satisfies $P|A\cap[0,M)|\le CM+PN$ for all $M$, so
-$\mu(D)\le C/P$.
-\end{lemma}
+\subsection{A weighted window}
+The extremal sets for the plain window gain their extra element near the start of the
+window.  We move weight there.  Give weight $0$ to the first five positions of the window
+$[x,x+2w)$, weight $2$ to the five positions $[x+w,x+w+5)$, and weight $1$ to all other
+positions.  The total weight is still $2w$.
+
+\begin{proposition}[computer-assisted]\label{prop:weighted}
+Let $k\equiv5\pmod7$, $k\ge12$, and $w=k+6$.  For every $D_k$-free set $A$ and every
+$x\in\Z$,
+\[
+  |A\cap[x+5,x+2w)|+|A\cap[x+w,x+w+5)|\ \le\ 2\lfloor3w/7\rfloor .
+\]
+Consequently $\mu(D_k)\le\lfloor3w/7\rfloor/w=c(k)$.
+\end{proposition}
+
 \begin{proof}
-Every $a\in A$ with at least $N$ larger elements has a first return $n\le N$, since
-otherwise $x_n=s_n-a$ would be a solution.  Cut $A$ at $a_0=\min A$ and successively at
-the return elements $a_{j+1}$ of $a_j$.  The block $[a_j,a_{j+1})$ holds $n_j$
-elements of $A$ with $Pn_j\le C(a_{j+1}-a_j)$; summing over the blocks inside $[0,M)$
-gives at most $CM$, and the last, incomplete block contributes at most $N$ elements.
-(This is the first-return lemma of the companion paper on halved Fibonacci
-differences, where the proof is written out in full.)
+The weighted cells are, in the coordinates of the proof of Proposition~\ref{prop:window},
+the cells $(0,0),\dots,(0,4)$ (weight $0$) and $(1,1),\dots,(1,5)$ (weight $2$).  All of
+them lie in columns $0,\dots,6$, which that proof enumerates explicitly.  So the same
+computation applies with the start contents $\sigma$ counted with these weights instead of
+$|\sigma|$; the bulk matrix $T$, the end conditions and the periodicity are unchanged.
+By the periodicity it suffices to check $k=12$ and $k=19$; the next value of $k$ in the
+class, $k=26$, has bulk exponent $n-7=24\ge13$ and reduces to $k=19$.  The computation
+gives the weighted maximum $2\lfloor3w/7\rfloor$ exactly ($14$ at $k=12$, $20$ at $k=19$).
+The density bound follows from Lemma~\ref{lem:window} with total weight $W=2w$ and
+Theorem~\ref{thm:short}.
 \end{proof}
 
-The hypothesis is a finite integer feasibility problem, the \emph{index model}.  Since
-$1\in D_k$, one may add the valid constraints $x_{n+1}\ge x_n+2$.
+\emph{Checks.}  The weighted window was found by the research agent (note~212), who
+verified it with its own transfer for all $k$ (periodic from $19$ rows) and with CP-SAT at
+$15$ values.  A second transfer, written by a separate agent that did not see that code,
+agrees for every $k\equiv5$ with $12\le k\le110$.  An independent bitmask dynamic
+programme gives $14$ and $20$ at $k=12,19$.  Our own implementation, the one checked in
+Lean (Section~\ref{sec:lean}), gives $14$, $20$, $26$ at $k=12,19,26$ and verifies the
+bound for every start configuration.
 
-\subsection{The computations}
-% [src 206:74-93, 206:123-124]; code/conj_33_38.out, conj38_index_test.out, conj38_index.out
-At $C/P=c(k)$ the research notes decided the hypothesis of Lemma~\ref{lem:fr} for every
-$6\le k\le338$:
-\begin{itemize}
-\item for $6\le k\le67$ by an exhaustive depth-first search in position space (the
-  certificate of the companion paper, with search trees of up to about $2\cdot10^8$
-  nodes for $k\le67$; at $k=68$ the search exceeded $5\cdot10^8$ nodes and was
-  stopped);
-\item for $60\le k\le338$ by the index model, found infeasible by the CP-SAT
-  solver~\cite{ORtools} at $N=60$ to $320$ (the needed $N$ grows roughly linearly in
-  $k$).  The run stopped at its time limit after $k=338$; none of the $268$ values of
-  $k$ from $71$ to $338$ failed.
-\end{itemize}
-For this paper we wrote a separate encoding of the index model
-(\path{code/k5class.py}) and ran it for the class $k\equiv5$; it agrees for every $k$
-we ran (listed in \path{code/k5class.out}).  None of these runs produces a
-certificate that a third party could check independently (no proof log), so
-Claim~\ref{cl:five} is a computational claim, not a theorem.
-
-\subsection{Why fixed windows fail for this class}
-% [src 206:153-162, 206:226-230]
-For $k\equiv0,1,2,4,6$ the window $2w$ certifies the bound, and for $k\equiv3$ the
-window $2k+5$ does.  For $k\equiv5$ no window of bounded length (in units of $w$)
-appears to suffice: $f_k(7w)$ exceeds $7\lfloor3w/7\rfloor$ by exactly one for every
-$26\le k\le96$ in this class, $f_k(2w)$ exceeds $2\lfloor3w/7\rfloor$ by one for all $k$
-(Section~\ref{sec:upper}), and the smallest odd multiple $mw$ that certifies is $9w$ at
-$k=19,26$, $11w$ at $k=33$, and more than $11w$ at $k=40,47,54,61$.  These are solver
-computations from the notes.  In terms of the short form, $k\equiv5$ is the class with
-the largest loss $3w\bmod7=5$ among the classes that use the modulus $w$.
+\subsection{Earlier evidence}
+Before the weighted window was found, the research notes checked the upper bound for
+$k\equiv5$ by computer for every $k\le338$, with a first-return certificate solved by
+exhaustive search ($k\le67$) and by the CP-SAT solver~\cite{ORtools} ($60\le k\le338$).
+These runs produced no checkable certificate.  Proposition~\ref{prop:weighted} makes
+them unnecessary.
 
 \section{Remarks}
 
@@ -415,16 +415,44 @@ the conjectured value.  The authors' own table lists $25/58$ at $k=50$, the last
 covers.  We have not re-derived these results and mention them only as a related
 observation; we checked the rotation for $k=50$.
 
-\subsection{Prior work}
-% [src 206:95-104, 206:293-296, 209:121-126]; [rev review-note209 Q3]
+\subsection{Prior work}\label{sec:prior}
+% [src 206:95-104, 206:293-296, 209:121-126, 212:59]; [rev review-note209 Q3; monitor-1805]
 Carraher et al.~\cite{CGHRS} state Conjecture~\ref{conj} from computed values (their
 Figure~11) and give no general construction.  Liu and Robinson~\cite{LR} state
 Conjectures~26 and~29 of~\cite{CGHRS} and disprove both in infinite families; they do
 not treat $\{1,k,k+5\}$ for general $k$.  Their Theorems~1--2, Haralambis's
 theorems~\cite{Har} as quoted by them, and Zhu's three-set theorem cover $\{1,k,k+5\}$
-only for small $k$ (at most $19$), where they agree with $c(k)$.  We found no work on
-Conjecture~\ref{conj} for general $k$.  We have not read Haralambis's paper itself, and
-our literature search was not exhaustive.
+only for small $k$ (at most $19$), where they agree with $c(k)$.  We found no
+refereed work on Conjecture~\ref{conj} for general $k$.  We have not read Haralambis's
+paper itself, and our literature search was not exhaustive.
+
+Two unrefereed proofs of a general theorem appeared on GitHub in November 2026.  Davis
+and GPT-6.2 Astra~\cite{Davis} (first committed 19 November 2026) claim that
+$\mu(D)=\kappa(D)$ for every set $D$ of three distinct positive integers, with an optimal
+periodic set whose period is a sum of two elements of $D$, by an interval inequality on
+$[0,d_1+d_2+d_3)$; the same repository has an entry stating Conjecture~38 of~\cite{CGHRS} proved for all
+admissible parameters, and, by its own account, a Lean formalisation of the general
+theorem.  Agudelo~\cite{Agudelo} (25 November 2026)
+claims the same equality, with a discrepancy bound, by a different argument.  If either
+proof is correct, Corollary~\ref{cor:main} is a special case, and the results of this
+paper are a new and independent proof of that case: the upper bounds here come from
+windows and a $k$-independent transfer matrix, and do not use $\kappa$.  We have not
+checked either proof or built either formalisation.
+
+\section*{Machine-checked proof}\label{sec:lean}
+Every result of Sections~\ref{sec:lower} and~\ref{sec:upper}, Proposition~\ref{prop:weighted},
+the short-cycle remarks for $k=10$ and $k\ge11$, and the rotation for Conjecture~39 at
+$k=50$ are formalised in the Lean~4 proof assistant with the Mathlib library, without
+unproved assumptions beyond Lean's standard axioms.  The formal statement of the main
+theorem is the conjecture itself: every $D_k$-free set has upper density at most $c(k)$,
+and some $D_k$-free set has density exactly $c(k)$, for every $k\ge6$, $k\notin\{7,12\}$.
+The transfer computation of Propositions~\ref{prop:window} and~\ref{prop:weighted} is
+carried out by Lean's kernel for all $99$ admissible contents of the start columns, and
+its correctness, the periodicity argument and the reduction from sets to columns are
+proved.  Only the inequality $T^{20}\le T^{13}+6$ is needed for the periodicity, and the
+check starts at bulk length $0$, so it also covers $k=6$.  The solver values of
+Section~\ref{sec:five} and the parts of the Conjecture~39 remark quoted from the notes are
+not formalised.  The formalisation is distributed with this paper.
 
 \section*{Provenance}
 The results were found by Claude, an AI model made by Anthropic, during an autonomous,
@@ -439,11 +467,14 @@ what is computed:
 \begin{itemize}
 \item Theorems~\ref{thm:short} and~\ref{thm:lower}, Proposition~\ref{prop:seven}:
   proofs by hand.
-\item Proposition~\ref{prop:window}: computer-assisted proof by exact integer
-  computation, implemented twice independently.
-\item Claim~\ref{cl:five} and the Conjecture~39 remarks: solver computations, no
-  certificates.
+\item Propositions~\ref{prop:window} and~\ref{prop:weighted}: computer-assisted proofs by
+  exact integer computation, implemented independently several times and checked in
+  Lean.
+\item The solver values in Section~\ref{sec:five} and the Conjecture~39 remarks: solver
+  computations, no certificates.
 \end{itemize}
+The weighted window of Proposition~\ref{prop:weighted} is from the same research session
+(note 212).
 The person who ran the experiment set up the sessions and did not contribute
 mathematical content.
 This work was carried out in the Tarab AI lab; the experiment was designed and
@@ -460,6 +491,13 @@ are due to Claude.
 \bibitem{CLZ} G.~J.~Chang, D.~D.-F.~Liu and X.~Zhu, Distance graphs and
   $T$-coloring, \emph{J. Combin. Theory Ser. B} \textbf{75} (1999), 259--269;
   doi:10.1006/jctb.1998.1881.
+\bibitem{Agudelo} L.~Z.~Agudelo (Daice Labs), \emph{DL-Math}, \path{haralambis/proof.md},
+  GitHub repository \url{https://github.com/Daice-labs/DL-Math}, 25 November 2026.
+  Unrefereed; not checked by us.
+\bibitem{Davis} C.~Davis and GPT-6.2 Astra, \emph{solved-conjectures}, entries
+  \path{haralambis-three-differences} and \path{distance-graph-densities}, GitHub repository
+  \url{https://github.com/1337isnot1337/solved-conjectures}, first committed 19 November
+  2026.  Unrefereed; not checked by us.
 \bibitem{Har} N.~M.~Haralambis, Sets of integers with missing differences,
   \emph{J. Combin. Theory Ser. A} \textbf{23} (1977), 22--33.  (Not read by us; cited
   via~\cite{LR}.)

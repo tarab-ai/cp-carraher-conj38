@@ -1,4 +1,12 @@
-# Paper 5: Conjecture 38 of Carraher et al., {1, k, k+5} (draft 1, 2026-12-08)
+# Paper 5: Conjecture 38 of Carraher et al., {1, k, k+5} (draft 2, 2026-12-08)
+
+## Draft 2 changes (these win over the draft 1 notes below)
+- All seven classes proved. New Proposition (weighted window) for k ≡ 5: |A∩[x+5,x+2w)| + |A∩[x+w,x+w+5)| ≤ 2⌊3w/7⌋, from note 212:31 (agent), independent transfer 212:77-79, monitor-1720 DP spot check, and our Lean-checked transfer. Lemma 8 now has a weighted form.
+- Old Section 4 (first-return lemma, Claim on k ≤ 338) replaced by: why the plain window fails (solver values, unchanged), the weighted window, and one paragraph on the earlier (superseded) evidence.
+- New unnumbered section "Machine-checked proof" (prose only) describing `../lean/`.
+- Prior work: cites the unrefereed GitHub proofs of μ = κ for all 3-sets, Davis & GPT-6.2 Astra (1337isnot1337/solved-conjectures, first commit 2026-11-19) and Agudelo (Daice-labs/DL-Math, 2026-11-25), as reported in `../../../reports/monitor-2026-12-08-1805.md`; not checked or built by us. Our proof framed as new and independent (does not use κ).
+- 9 pages.
+
 
 Files: `paper.tex`, `paper.pdf` (8 pages). Code: `../code/` (all written for this paper).
 
