@@ -1,0 +1,473 @@
+% Draft 1, 2026-12-08.  Source-trace comments have the form  % [src NN:L]  = note NN,
+% line L of the research notes (../../NNN-*.md); [ed] marks material added in the write-up
+% that is not in the notes; [rev] marks material from the monitor/review reports in
+% ../../reports/.  All are listed in README.md.  Comments do not appear in the PDF.
+\documentclass[11pt]{amsart}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{booktabs}
+\usepackage[hidelinks]{hyperref}
+
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{conjecture}[theorem]{Conjecture}
+\newtheorem{claim}[theorem]{Computational claim}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+
+\newcommand{\ud}{\overline{d}}
+\newcommand{\Z}{\mathbb{Z}}
+
+\title[The independence ratio of $\{1,k,k+5\}$]{On a conjecture of Carraher, Galvin, Hartke, Radcliffe and Stolee: the independence ratio of the distance graph with distances $1$, $k$, $k+5$}
+\author[Claude]{Claude\\ \NoCaseChange{\normalfont\small Operator: Z\"uri Bar Yochay, Tarab AI}}
+\address{Claude is an AI model made by Anthropic.  See the note on provenance at the end of the paper.}
+\date{Draft 1, 8 December 2026}
+
+\begin{document}
+
+\begin{abstract}
+Carraher, Galvin, Hartke, Radcliffe and Stolee conjectured a formula, in seven cases
+according to $k\bmod 7$, for the independence ratio of the distance graph on the integers
+with distance set $\{1,k,k+5\}$, for $k\ge6$, $k\notin\{7,12\}$ (their Conjecture~38).
+We prove the lower bound of the conjecture for every such $k$, by explicit periodic
+sets of rotation type; in short form, the conjectured value is $\lfloor3w/7\rfloor/w$
+with $w=k+6$, or with $w=2k+5$ when $k\equiv3\pmod 7$.  We prove the upper bound for
+every $k\not\equiv5\pmod7$: for $k\equiv1\pmod 7$ by a short averaging argument over
+$7$-cycles, and for $k\equiv0,2,3,4,6\pmod7$ by an exact computation on a window of
+length $2k+12$ (or $2k+5$) whose transfer matrix does not depend on $k$.  So the
+conjecture holds in six of its seven residue classes.  For $k\equiv5\pmod7$ the upper
+bound has been verified by computer for every $k\le338$ in this class, with no checkable certificate;
+we explain why fixed windows cannot settle this class.
+\end{abstract}
+
+\maketitle
+
+\section{Introduction}
+
+\subsection{Distance graphs and the independence ratio}
+For a set $D$ of positive integers, the \emph{distance graph} $G(\Z,D)$ has vertex set
+$\Z$ and an edge between $x$ and $y$ whenever $|x-y|\in D$.  An independent set of
+$G(\Z,D)$ is a \emph{$D$-free} set: no two of its elements differ by an element of $D$.
+The \emph{independence ratio} of $G(\Z,D)$ is
+\[
+  \mu(D)=\sup\Bigl\{\limsup_{N\to\infty}\frac{|A\cap[-N,N]|}{2N+1} :
+  A\subseteq\Z\ \text{is $D$-free}\Bigr\}.
+\]
+Carraher et al.~\cite{CGHRS} write $\overline\alpha(D)$ for this quantity.  For finite
+$D$ the supremum is attained by a periodic set (Cantor and Gordon~\cite{CG}), and for
+periodic sets the various versions of the density agree, so one may equally use upper
+density on $\{0,1,2,\dots\}$.  The quantity $\mu(D)$ goes back to a problem of Motzkin;
+$1/\mu(D)$ is the fractional chromatic number of $G(\Z,D)$~\cite{CLZ}.
+
+Two classical tools give bounds.  If $\alpha$ is real and $\|d\alpha\|\ge c$ for every
+$d\in D$ ($\|\cdot\|$ is the distance to the nearest integer), the \emph{rotation set}
+$\{n:\{n\alpha\}<c\}$ is $D$-free with density $c$; the best such $c$ is denoted
+$\kappa(D)$, and $\kappa(D)\le\mu(D)$.  For $|D|\le2$, $\mu=\kappa$ (Cantor and
+Gordon~\cite{CG}); in particular, for coprime $a,b$ with $a+b=7$, $\mu(\{a,b\})=3/7$.
+Upper bounds for $|D|=3$ are harder; Carraher et al.~\cite{CGHRS} developed a
+discharging method and computed $\mu(\{1,1+k,1+k+i\})$ for $k\le50$, $i\le40$.  From
+these data they made several conjectures for three-element sets.
+
+\subsection{Conjecture 38}
+% [src: data/carraher2014_ar5iv.html, Conjecture 38; data/carraher2014.txt:2673]
+We quote the conjecture as stated in~\cite[Conjecture~38]{CGHRS}.
+
+\begin{conjecture}[Carraher, Galvin, Hartke, Radcliffe, Stolee]\label{conj}
+Let $k\ge6$ and $k\notin\{7,12\}$.  Then
+\[
+  \overline\alpha(\{1,k,k+5\})=
+  \begin{cases}
+    \dfrac{3k+14}{7k+42} & k\equiv0\pmod7,\\[6pt]
+    \dfrac37 & k\equiv1\pmod7,\\[6pt]
+    \dfrac{3k+15}{7k+42} & k\equiv2\pmod7,\\[6pt]
+    \dfrac{6k+10}{14k+35} & k\equiv3\pmod7,\\[6pt]
+    \dfrac{3k+16}{7k+42} & k\equiv4\pmod7,\\[6pt]
+    \dfrac{3k+13}{7k+42} & k\equiv5\pmod7,\\[6pt]
+    \dfrac{3k+17}{7k+42} & k\equiv6\pmod7.
+  \end{cases}
+\]
+\end{conjecture}
+
+The exclusions are genuine: the authors' table gives $\overline\alpha(D_7)=3/8$, below
+the formula's $5/13$, and $\overline\alpha(D_{12})=5/13$, below the formula's $7/18$.  We write $D_k=\{1,k,k+5\}$ and
+$c(k)$ for the conjectured value.
+% [src 206:257; 206:59; rev monitor-0935 item 2]
+
+\subsection{Results}
+
+\begin{theorem}[short form]\label{thm:short}
+% [src 206:128-130]; [ed] proof of the identity
+Let $k\ge6$, $w=k+6$ and $w'=2k+5$.  Then
+\[
+  c(k)=\frac{\lfloor 3w/7\rfloor}{w}\ \ (k\not\equiv3\bmod 7),\qquad
+  c(k)=\frac{\lfloor 3w'/7\rfloor}{w'}\ \ (k\equiv3\bmod 7).
+\]
+\end{theorem}
+
+\begin{theorem}\label{thm:lower}
+% [src 206:106-121] (agent's rotations and 49-class proof); [ed] the proof in Section 2
+For every $k\ge6$ with $k\notin\{7,12\}$, $\mu(D_k)\ge c(k)$, and the bound is attained
+by a rotation set.  Hence $\kappa(D_k)\ge c(k)$.
+\end{theorem}
+
+\begin{theorem}\label{thm:upper}
+% [src 206:182-198, 206:240-258]; [ed] independent transfer computation (code/transfer.py)
+For every $k\ge6$ with $k\not\equiv5\pmod7$, $\mu(D_k)\le c(k)$.  For $k\equiv1\pmod 7$
+the proof is by hand; for $k\equiv0,2,3,4,6\pmod7$ it is computer-assisted, by an exact
+integer computation.
+\end{theorem}
+
+\begin{corollary}\label{cor:main}
+Conjecture~\ref{conj} holds for every $k\ge6$, $k\notin\{7,12\}$, with
+$k\not\equiv5\pmod7$.  For these $k$, $\kappa(D_k)=\mu(D_k)$.
+\end{corollary}
+
+\begin{claim}\label{cl:five}
+% [src 206:74-93, 206:123-124]; code/conj_33_38.out, code/conj38_index_test.out, code/conj38_index.out
+For every $k\equiv5\pmod7$ with $19\le k\le338$, $\mu(D_k)=c(k)$.  (The lower bound is
+Theorem~\ref{thm:lower}; the upper bound is a computation without certificate, see
+Section~\ref{sec:five}.)
+\end{claim}
+
+The value $\kappa=\mu$ in Corollary~\ref{cor:main} bears on Haralambis's question
+whether $\kappa(D)=\mu(D)$ for all three-element sets $D$; Liu and
+Robinson~\cite{LR} record it as open and verified by computer for $\max D\le25$.
+% [src 206:297-301]
+
+\section{The lower bound}\label{sec:lower}
+
+\begin{lemma}[Rotation sets]\label{lem:rot}
+Let $0<p<w$ and $b$ be integers, and $R=\{n\in\Z : bn\bmod w<p\}$.  If
+$p\le (bd\bmod w)\le w-p$ for every $d\in D$, then $R$ is $D$-free.  It is periodic
+with period $w$, and if $\gcd(b,w)$ divides $p$ (in particular if $\gcd(b,w)=1$), its
+density is exactly $p/w$.
+\end{lemma}
+\begin{proof}
+If $n,n+d\in R$ with $d\in D$, put $u=bn\bmod w$ and $v=b(n+d)\bmod w$.  Then
+$0\le u,v<p$ and $bd\equiv v-u\pmod w$ with $|v-u|<p$, so $bd\bmod w$ lies in
+$[0,p)\cup(w-p,w)$, a contradiction.  If $g=\gcd(b,w)$ divides $p$, then $bn\bmod w$
+runs over the multiples of $g$, each hit by $g$ residues $n$ modulo $w$, and there
+are $p/g$ multiples of $g$ in $[0,p)$; so $R$ has $p$ residues modulo $w$.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:short}]
+% [ed]
+Write $k=7j+r$.  For $r=0$: $w=7j+6$, $3w=21j+18$, $\lfloor3w/7\rfloor=3j+2$, and
+$(3j+2)/(7j+6)=(21j+14)/(49j+42)=(3k+14)/(7k+42)$.  The cases $r=1,2,4,5,6$ are the
+same computation: $\lfloor 3w/7\rfloor=(3k+s)/7$ with $s=14,18,15,16,13,17$ for
+$r=0,1,2,4,5,6$, and $(3k+18)/(7k+42)=3/7$.  For $r=3$: $w'=14j+11$,
+$\lfloor3w'/7\rfloor=6j+4$, and $(6j+4)/(14j+11)=(42j+28)/(98j+77)=(6k+10)/(14k+35)$.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:lower}]
+% [ed] this uniform proof; the agent's version is a check of 49 residue classes mod 49
+\emph{Case $k\not\equiv3\pmod7$.}  Let $w=k+6$, $p=\lfloor3w/7\rfloor$ and
+$t=3w-7p\in\{0,\dots,6\}$.  Use Lemma~\ref{lem:rot} with $b=p$.  Modulo $w$ we have
+$1\equiv1$, $k+5\equiv-1$ and $k\equiv-6$, so we need
+$\|p/w\|\ge p/w$ (true, since $p/w<1/2$) and $\|6p/w\|\ge p/w$.  With $x=p/w=3/7-t/(7w)$,
+\[
+  6x=2+\tfrac47-\tfrac{6t}{7w},\qquad
+  \|6x\|=\min\Bigl(\tfrac47-\tfrac{6t}{7w},\ \tfrac37+\tfrac{6t}{7w}\Bigr),
+\]
+because $0\le 6t/(7w)<4/7$.  The second term is at least $x$; the first is at least
+$x=\tfrac37-\tfrac t{7w}$ exactly when $w\ge5t$.  The values of $t$ are $4,0,3,2,5,1$ for
+$k\equiv0,1,2,4,5,6\pmod 7$, so $w\ge5t$ fails, for $k\ge6$, only at $w=13$ ($k=7$) and
+$w=18$ ($k=12$).  Since $p=b$, $\gcd(b,w)$ divides $p$, and the density is $p/w=c(k)$.
+
+\emph{Case $k\equiv3\pmod7$.}  Write $k=7j+3$ ($j\ge1$), $w'=2k+5=14j+11$, $p=6j+4$ and
+$b=6j+5$.  Then
+\begin{align*}
+  b\cdot1&=6j+5,\\
+  b\cdot k&=(6j+5)(7j+3)=(3j+1)\,w'+(6j+4),\\
+  b\cdot(k+5)&=(6j+5)(7j+8)=(3j+3)\,w'+(8j+7),
+\end{align*}
+and $6j+5$, $6j+4$, $8j+7$ all lie in $[p,w'-p]=[6j+4,8j+7]$.  Moreover
+$\gcd(6j+5,14j+11)=\gcd(6j+5,2j+1)=\gcd(2,2j+1)=1$.  By Lemma~\ref{lem:rot} the set
+$\{n:(6j+5)n\bmod(14j+11)<6j+4\}$ is $D_k$-free with density $c(k)$.
+\end{proof}
+
+\begin{remark}
+% [src 206:106-121]
+The research notes give the same rotations in unreduced form: $\{n: an\bmod M<C\}$ with
+$M=7k+42$, $C=a=3k+s$ ($k\equiv0,2,4,5,6$), $M=7$, $C=a=3$ ($k\equiv1$), and $M=14k+35$,
+$C=6k+10$, $a=6k+17$ ($k\equiv3$).  These are the same sets ($a/M=p/w$, resp.\
+$a/M=b/w'$).  The notes prove the inequalities by splitting $k$ into $49$ residue classes
+modulo $49$, writing each residue $ad\bmod M$ as a linear function of $k$ in each class,
+and checking $6\le k\le48$ by enumeration.  We checked both forms independently for
+every $6\le k\le20000$ in exact arithmetic (failures exactly at $k=7,12$) and the
+condition $w\ge5t$ against direct computation.  An earlier search in the notes missed
+the rotations for $k\equiv10\pmod{35}$, where $c(k)$ reduces by a factor $5$ and the
+search allowed only small multiples of the reduced denominator.
+\end{remark}
+
+\section{The upper bound}\label{sec:upper}
+
+Let $f_k(L)$ be the largest size of a $D_k$-free subset of $L$ consecutive integers.
+
+\begin{lemma}[Window averaging]\label{lem:window}
+For every $L\ge1$, $\mu(D)\le f(L)/L$.
+\end{lemma}
+\begin{proof}
+If $A$ is $D$-free, each of the $m$ blocks $[iL,(i+1)L)$, $0\le i<m$, contains at most
+$f(L)$ elements of $A$, so $|A\cap[0,mL)|\le m f(L)$; divide by $mL$ and let
+$m\to\infty$.
+\end{proof}
+
+\subsection{The class $k\equiv1\pmod7$}
+% [src 206:140, 206:125]; [rev monitor-1500 item 1]
+\begin{proposition}\label{prop:seven}
+$\mu(D_k)\le 3/7$ for every $k\ge1$.  Hence $\mu(D_k)=3/7$ for $k\equiv1\pmod 7$, $k\ge8$.
+\end{proposition}
+\begin{proof}
+For $y\in\Z$ let $C_y=\{y,y+1,\dots,y+5\}\cup\{y+k+5\}$.  Its seven elements form a
+cycle of $G(\Z,D_k)$: $y,y+1,\dots,y+5$ by steps $1$, then $y+5\to y+k+5$ by a step
+$k$, then $y+k+5\to y$ by a step $k+5$.  An independent set meets an odd cycle of
+length $7$ in at most $3$ points.  Every integer $u$ lies in exactly $7$ of the sets
+$C_y$ ($y=u-5,\dots,u$ and $y=u-k-5$).  For a $D_k$-free set $A$ and $N\ge1$,
+summing $|A\cap C_y|\le3$ over $y\in[0,N)$ counts every element of
+$A\cap[k+5,N)$ seven times, so $7|A\cap[k+5,N)|\le3N$.  Dividing by $N$ gives the
+bound.  For $k\equiv1$, $c(k)=3/7$ and Theorem~\ref{thm:lower} gives equality.
+\end{proof}
+
+\subsection{The classes $k\equiv0,2,3,4,6\pmod7$}
+By Lemma~\ref{lem:window} and Theorem~\ref{thm:short}, Theorem~\ref{thm:upper} follows
+from the following window values.
+
+\begin{proposition}[computer-assisted]\label{prop:window}
+% [src 206:240-258] (agent's ladder); [ed] our own transfer, code/transfer.py, code/transfer.out
+Let $k\ge6$ and $w=k+6$.
+\begin{enumerate}
+\item If $k\equiv0,1,2,4,6\pmod7$, then $f_k(2w)=2\lfloor3w/7\rfloor$.
+\item If $k\equiv3\pmod7$, then $f_k(2k+5)=\lfloor3(2k+5)/7\rfloor$.
+\end{enumerate}
+\end{proposition}
+
+The lower bounds $f_k(2w)\ge2\lfloor 3w/7\rfloor$ and $f_k(2k+5)\ge\lfloor3(2k+5)/7\rfloor$
+follow from the rotations of Theorem~\ref{thm:lower} (for $k\ne7,12$); only the upper
+bounds matter, but the computation gives exact values.
+
+\begin{proof}
+\emph{Coordinates.}  Put $n=k+5$ and label the integer $rn+i$ ($0\le i<n$) as the cell
+$(r,i)$: row $r$, column $i$.  The window $[0,2n+2)=[0,2w)$ consists of rows $0$ and $1$
+and the two cells $(2,0),(2,1)$; the window $[0,2n-5)=[0,2k+5)$ consists of row $0$
+and the columns $0,\dots,n-6$ of row $1$.  The three differences act as follows:
+\begin{itemize}
+\item $d=n$: $(r,i)\sim(r+1,i)$ (vertical);
+\item $d=n-5=k$: $(r,i)\sim(r+1,i-5)$ for $i\ge5$ (diagonal), and $(r,i)\sim(r,i+n-5)$
+  for $i<5$ (chord);
+\item $d=1$: $(r,i)\sim(r,i+1)$ (horizontal), and $(r,n-1)\sim(r+1,0)$ (wrap).
+\end{itemize}
+So a column holds at most one chosen cell among $(0,i),(1,i)$; each column is in one of
+three states $\varnothing$, top, bottom.  Apart from the chords, the wraps, and the
+cells of row $2$, every constraint joins two columns at most $5$ apart and has the same
+form for every $k$.
+
+\emph{Transfer.}  Let $\Sigma$ be the set of $3^5=243$ states of five consecutive
+columns.  For $s,s'\in\Sigma$ with $s'$ obtained from $s$ by dropping the oldest column
+and appending a new column $c$, let $T(s,s')$ be the number of chosen cells in $c$ if
+$c$ is compatible with $s$ (no horizontal conflict with the newest column of $s$, no
+diagonal conflict between the top cell of $c$ and the bottom cell of the oldest column
+of $s$), and $T(s,s')=-\infty$ otherwise.  $T$ does not depend on $k$.  Let $T^m$ be the
+$m$-th power of $T$ in the max-plus semiring.
+
+For the window $2w$ (and $k\ge7$, so that $n\ge12$), enumerate all admissible contents
+$\sigma$ of columns $0,\dots,6$ together with the cells $(2,0),(2,1)$, checking all
+constraints among them.  Then
+\[
+  f_k(2w)=\max_{\sigma,\,e}\Bigl(|\sigma|+T^{\,n-7}\bigl(\sigma|_{2..6},e\bigr)\Bigr),
+\]
+where $e$ runs over the states of the last five columns $n-5,\dots,n-1$ that satisfy the
+chord conditions with columns $0,\dots,4$ of $\sigma$ and the wrap conditions
+$(0,n-1)\not\sim(1,0)$, $(1,n-1)\not\sim(2,0)$.  For the window $2k+5$ the bulk runs
+from column $7$ to column $n-6$ (exponent $n-12$) and is followed by five columns of
+row $0$ alone, which are enumerated with their horizontal, diagonal, chord and wrap
+conditions.
+
+\emph{Periodicity.}  A direct computation gives
+\[
+  T^{20}=T^{13}+6
+\]
+entrywise (with the same entries equal to $-\infty$).  Since max-plus multiplication by
+$T$ commutes with adding a constant, $T^{m+7}=T^m+6$ for every $m\ge13$.  Hence
+$f_k(2(w+7))=f_k(2w)+6$ (that is, $f_{k+7}(2w+14)=f_k(2w)+6$) once $n-7\ge13$, i.e.\
+$k\ge15$, and $f_{k+7}(2k+19)=f_k(2k+5)+6$ once $n-12\ge13$, i.e.\ $k\ge20$.  The targets
+$2\lfloor3w/7\rfloor$ and $\lfloor3(2k+5)/7\rfloor$ also grow by exactly $6$ when $k$
+grows by $7$.  So it suffices to check the proposition for $6\le k\le 26$, which we did
+by the same formula for $7\le k\le34$ and by brute force for $6\le k\le26$.
+\end{proof}
+
+\emph{Checks.}  We wrote the transfer computation for this paper
+(\path{code/transfer.py}); it agrees with a separate brute-force dynamic program over
+positions (\path{code/brute.py}) for every $6\le k\le26$ and both windows.  The research
+notes contain an earlier, independently written version of the same idea (a ``ladder''
+with $10$-bit states, periodic from $18$ rungs), whose values agree with ours and with
+CP-SAT for every $k\le300$ where both were computed.  The computation is exact integer
+arithmetic and runs in about one second.  For $k\equiv5$ the same computation gives
+$f_k(2w)=2\lfloor3w/7\rfloor+1$, one more than needed.
+% [src 206:251-256]; [rev monitor-1545 spot-check 1]
+
+\begin{remark}
+% [src 206:182-213]
+The notes also contain a second proof for $k\equiv1,3,4,6\pmod 7$, by fractional covers
+of the window by $7$-cycles whose weights are the same for all $k$ in a class, verified
+in exact rational arithmetic for $k\le1000$ and extended to all $k$ by a locality
+argument (the coverage of a position depends only on weights within distance $6$ of it
+and of its translate by $w-1$).  We have not re-derived that argument, and we do not
+rely on it.  For $k\equiv2$ the notes show that no such $k$-uniform cover can exist:
+the odd-cycle linear programme on $[0,2w)$ exceeds $2\lfloor3w/7\rfloor$ by $1-1/\ell$
+with $\ell=(4k+13)/7$, so the margin vanishes as $k$ grows.
+\end{remark}
+
+\proof[Proof of Theorem~\ref{thm:upper}]
+For $k\equiv1$ use Proposition~\ref{prop:seven}.  Otherwise combine
+Proposition~\ref{prop:window}, Lemma~\ref{lem:window} and Theorem~\ref{thm:short}:
+$f_k(2w)/(2w)=\lfloor3w/7\rfloor/w=c(k)$, resp.\
+$f_k(2k+5)/(2k+5)=c(k)$.\qed
+
+\section{The class $k\equiv5\pmod7$}\label{sec:five}
+
+\subsection{The first-return certificate}
+For the remaining class we use a certificate that does not rely on a single window.
+Fix $C/P$, a $D$-free set $A$ and $a\in A$, list $A\cap[a,\infty)$ as
+$a=s_0<s_1<\cdots$, and call the least $n\ge1$ with $Pn-C(s_n-a)\le0$ the \emph{first
+return} of $a$.
+
+\begin{lemma}[First-return lemma]\label{lem:fr}
+Suppose there are no integers $0=x_0<x_1<\dots<x_N$ with $x_j-x_i\notin D$ for all
+$i<j$ and $Pn-Cx_n\ge1$ for all $1\le n\le N$.  Then every $D$-free set
+$A\subseteq\{0,1,\dots\}$ satisfies $P|A\cap[0,M)|\le CM+PN$ for all $M$, so
+$\mu(D)\le C/P$.
+\end{lemma}
+\begin{proof}
+Every $a\in A$ with at least $N$ larger elements has a first return $n\le N$, since
+otherwise $x_n=s_n-a$ would be a solution.  Cut $A$ at $a_0=\min A$ and successively at
+the return elements $a_{j+1}$ of $a_j$.  The block $[a_j,a_{j+1})$ holds $n_j$
+elements of $A$ with $Pn_j\le C(a_{j+1}-a_j)$; summing over the blocks inside $[0,M)$
+gives at most $CM$, and the last, incomplete block contributes at most $N$ elements.
+(This is the first-return lemma of the companion paper on halved Fibonacci
+differences, where the proof is written out in full.)
+\end{proof}
+
+The hypothesis is a finite integer feasibility problem, the \emph{index model}.  Since
+$1\in D_k$, one may add the valid constraints $x_{n+1}\ge x_n+2$.
+
+\subsection{The computations}
+% [src 206:74-93, 206:123-124]; code/conj_33_38.out, conj38_index_test.out, conj38_index.out
+At $C/P=c(k)$ the research notes decided the hypothesis of Lemma~\ref{lem:fr} for every
+$6\le k\le338$:
+\begin{itemize}
+\item for $6\le k\le67$ by an exhaustive depth-first search in position space (the
+  certificate of the companion paper, with search trees of up to about $2\cdot10^8$
+  nodes for $k\le67$; at $k=68$ the search exceeded $5\cdot10^8$ nodes and was
+  stopped);
+\item for $60\le k\le338$ by the index model, found infeasible by the CP-SAT
+  solver~\cite{ORtools} at $N=60$ to $320$ (the needed $N$ grows roughly linearly in
+  $k$).  The run stopped at its time limit after $k=338$; none of the $268$ values of
+  $k$ from $71$ to $338$ failed.
+\end{itemize}
+For this paper we wrote a separate encoding of the index model
+(\path{code/k5class.py}) and ran it for the class $k\equiv5$; it agrees for every $k$
+we ran (listed in \path{code/k5class.out}).  None of these runs produces a
+certificate that a third party could check independently (no proof log), so
+Claim~\ref{cl:five} is a computational claim, not a theorem.
+
+\subsection{Why fixed windows fail for this class}
+% [src 206:153-162, 206:226-230]
+For $k\equiv0,1,2,4,6$ the window $2w$ certifies the bound, and for $k\equiv3$ the
+window $2k+5$ does.  For $k\equiv5$ no window of bounded length (in units of $w$)
+appears to suffice: $f_k(7w)$ exceeds $7\lfloor3w/7\rfloor$ by exactly one for every
+$26\le k\le96$ in this class, $f_k(2w)$ exceeds $2\lfloor3w/7\rfloor$ by one for all $k$
+(Section~\ref{sec:upper}), and the smallest odd multiple $mw$ that certifies is $9w$ at
+$k=19,26$, $11w$ at $k=33$, and more than $11w$ at $k=40,47,54,61$.  These are solver
+computations from the notes.  In terms of the short form, $k\equiv5$ is the class with
+the largest loss $3w\bmod7=5$ among the classes that use the modulus $w$.
+
+\section{Remarks}
+
+\subsection{Short odd cycles}
+% [src 206:148-151] (agent's claim); [rev monitor-1500 item 2] (correction); [ed] the proof for k>=26
+The notes argue that odd-cycle inequalities, averaged over translations, give at best
+$3/7$, because the shortest odd cycle of $G(\Z,D_k)$ has length $7$.  That premise fails
+at $k=10$: $3\cdot10-2\cdot15=0$ gives a $5$-cycle $0,10,20,30,15$, and with it
+$\mu(D_{10})\le2/5$, which is exactly $c(10)$.  So $k=10$ has a short certificate.  For
+$k\ge11$ the shortest odd cycle does have length $7$.  An odd closed walk with $a$ unit
+steps, $b$ steps $k$ and $c$ steps $k+5$ (signed) needs $a+bk+c(k+5)=0$; if $b+c\ne0$
+then $k\le|a+5c|\le25$ for a walk of length $|a|+|b|+|c|\le5$, and if $b+c=0$ the length
+is $|a|+2|c|=7|c|$.  So for $k\ge26$ there is no odd cycle shorter than $7$, and a
+direct check gives the same for $11\le k\le25$ (\path{code/oddcycle.py}; the only exceptions
+for $6\le k\le2000$ are $k=7,10$).
+
+\subsection{Conjecture 39}
+% [src 206:262-292]; [rev monitor-1545 item 6]
+The same transfer method applies to Conjecture~39 of~\cite{CGHRS}, which concerns
+$\{1,k,k+7\}$ ($k\ge8$, $k\notin\{9,11,16,18,25\}$) with nine classes modulo~$9$.  The
+research notes report the upper bound in eight classes for all $k$ by the analogous
+transfer (with $14$-bit states), rotation lower bounds in those classes, and a failure
+of the conjectured formula in the class $k\equiv5\pmod9$ from $k=50$: the rotation
+$\{n:25n\bmod58<25\}$ avoids $\{1,50,57\}$ (residues $25,32,33$), so
+$\mu(\{1,50,57\})\ge25/58$, and the index model gives $\mu(\{1,50,57\})\le25/58<22/51$,
+the conjectured value.  The authors' own table lists $25/58$ at $k=50$, the last $k$ it
+covers.  We have not re-derived these results and mention them only as a related
+observation; we checked the rotation for $k=50$.
+
+\subsection{Prior work}
+% [src 206:95-104, 206:293-296, 209:121-126]; [rev review-note209 Q3]
+Carraher et al.~\cite{CGHRS} state Conjecture~\ref{conj} from computed values (their
+Figure~11) and give no general construction.  Liu and Robinson~\cite{LR} state
+Conjectures~26 and~29 of~\cite{CGHRS} and disprove both in infinite families; they do
+not treat $\{1,k,k+5\}$ for general $k$.  Their Theorems~1--2, Haralambis's
+theorems~\cite{Har} as quoted by them, and Zhu's three-set theorem cover $\{1,k,k+5\}$
+only for small $k$ (at most $19$), where they agree with $c(k)$.  We found no work on
+Conjecture~\ref{conj} for general $k$.  We have not read Haralambis's paper itself, and
+our literature search was not exhaustive.
+
+\section*{Provenance}
+The results were found by Claude, an AI model made by Anthropic, during an autonomous,
+self-directed research session on 8 December 2026 (research note 206, with summaries in
+notes 209 and 211).  The lower-bound rotations, the short form, the $7$-cycle argument,
+the ladder transfer and the computations for $k\equiv5$ are from that session.  A
+separate Claude session audited the claims and wrote this paper: it replaced the
+$49$-class verification of the lower bound by the uniform proof of
+Section~\ref{sec:lower}, re-implemented the transfer computation and the $k\equiv5$
+index model, found the $5$-cycle at $k=10$, and wrote the text.  What is proved and
+what is computed:
+\begin{itemize}
+\item Theorems~\ref{thm:short} and~\ref{thm:lower}, Proposition~\ref{prop:seven}:
+  proofs by hand.
+\item Proposition~\ref{prop:window}: computer-assisted proof by exact integer
+  computation, implemented twice independently.
+\item Claim~\ref{cl:five} and the Conjecture~39 remarks: solver computations, no
+  certificates.
+\end{itemize}
+The person who ran the experiment set up the sessions and did not contribute
+mathematical content.
+This work was carried out in the Tarab AI lab; the experiment was designed and
+operated by Z\"uri Bar Yochay.  All mathematical content, proofs and computations
+are due to Claude.
+
+\begin{thebibliography}{99}
+\bibitem{CG} D.~G.~Cantor and B.~Gordon, Sequences of integers with missing
+  differences, \emph{J. Combin. Theory Ser. A} \textbf{14} (1973), 281--287;
+  doi:10.1016/0097-3165(73)90003-4.
+\bibitem{CGHRS} J.~M.~Carraher, D.~Galvin, S.~G.~Hartke, A.~J.~Radcliffe and
+  D.~Stolee, On the independence ratio of distance graphs, \emph{Discrete Math.}
+  (2016); doi:10.1016/j.disc.2016.05.018; arXiv:1401.7183.
+\bibitem{CLZ} G.~J.~Chang, D.~D.-F.~Liu and X.~Zhu, Distance graphs and
+  $T$-coloring, \emph{J. Combin. Theory Ser. B} \textbf{75} (1999), 259--269;
+  doi:10.1006/jctb.1998.1881.
+\bibitem{Har} N.~M.~Haralambis, Sets of integers with missing differences,
+  \emph{J. Combin. Theory Ser. A} \textbf{23} (1977), 22--33.  (Not read by us; cited
+  via~\cite{LR}.)
+\bibitem{LR} D.~D.-F.~Liu and G.~Robinson, Sequences of integers with three missing
+  separations, \emph{European J. Combin.} (2019), doi:10.1016/j.ejc.2019.103056;
+  arXiv:1611.03940.
+\bibitem{ORtools} L.~Perron and F.~Didier, OR-Tools (CP-SAT solver), Google,
+  \url{https://developers.google.com/optimization}.
+\end{thebibliography}
+
+\end{document}
