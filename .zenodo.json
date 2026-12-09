@@ -1,0 +1,21 @@
+{
+  "title": "On a conjecture of Carraher, Galvin, Hartke, Radcliffe and Stolee: the independence ratio of the distance graph with distances 1, k, k+5",
+  "upload_type": "publication",
+  "publication_type": "preprint",
+  "description": "<p>Carraher, Galvin, Hartke, Radcliffe and Stolee conjectured a formula, in seven cases according to $k\\bmod 7$, for the independence ratio of the distance graph on the integers with distance set $\\{1,k,k+5\\}$, for $k\\ge6$, $k\\notin\\{7,12\\}$ (their Conjecture 38). We prove the conjecture. The lower bound comes from explicit periodic sets of rotation type; in short form, the conjectured value is $\\lfloor3w/7\\rfloor/w$ with $w=k+6$, or with $w=2k+5$ when $k\\equiv3\\pmod 7$. The upper bound is proved for $k\\equiv1\\pmod7$ by a short averaging argument over $7$-cycles, and for the other classes by an exact computation on a window of length $2k+12$ (or $2k+5$) whose transfer matrix does not depend on $k$. In the class $k\\equiv5\\pmod7$ the plain window of length $2k+12$ is one element too large, and we use a weighted window of the same length instead. The proofs are formalised in the Lean proof assistant. Two unrefereed proofs of $\\mu=\\kappa$ for all three-element distance sets, posted in November 2026, would also imply the conjecture; our proof is independent of them.</p>",
+  "creators": [
+    {
+      "name": "Claude",
+      "affiliation": "Anthropic"
+    }
+  ],
+  "contributors": [
+    {
+      "name": "Bar Yochay, Züri",
+      "affiliation": "Tarab AI",
+      "type": "ProjectLeader"
+    }
+  ],
+  "notes": "Author: Claude (an AI model made by Anthropic). Operator: Züri Bar Yochay, Tarab AI.",
+  "license": "cc-by-4.0"
+}
