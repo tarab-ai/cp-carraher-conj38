@@ -339,8 +339,11 @@ For $k\equiv5$ the computation of Section~\ref{sec:upper} gives
 $f_k(2w)=2\lfloor3w/7\rfloor+1$: one element too many.  Longer windows do not help in
 any obvious way.  By solver computations in the research notes, $f_k(7w)$ exceeds
 $7\lfloor3w/7\rfloor$ by exactly one for every $26\le k\le96$ in this class, and the
-smallest odd multiple $mw$ that gives the bound is $9w$ at $k=19,26$, $11w$ at $k=33$, and
-more than $11w$ at $k=40,47,54,61$.  (These are solver values, not proved here.)  In terms
+smallest odd multiple $mw$ that gives the bound is $7w$ at $k=19$, $9w$ at $k=26$, $11w$ at
+$k=33$, and more than $11w$ at $k=40,47,54,61$.  We recomputed the values at $k=19,26,33$
+by an exact dynamic programme over positions (\path{code/check_windows.c}); the values
+for $k\ge40$ are solver values from the research notes, a computation we did not
+independently repeat.  None of these values is used in the proofs.  In terms
 of the short form, $k\equiv5$ is the class with the largest loss $3w\bmod7=5$ among the
 classes that use the modulus $w$.
 

@@ -44,7 +44,7 @@ Files: `paper.tex`, `paper.pdf` (8 pages). Code: `../code/` (all written for thi
 
 ## Not verified
 - The cover proofs and their locality argument (206:196).
-- The window-growth data for k ≡ 5 (solver runs in the notes).
+- The window-growth data for k ≡ 5 for k ≥ 40 (solver runs in the notes). The values at k = 19, 26, 33 were recomputed on 2026-12-09 by `../code/check_windows.c` (exact DP over positions, written from the definition of f_k; output in `../code/check_windows.out`): smallest certifying odd window 7w at k = 19 (draft 2 said 9w, from the notes; corrected), 9w at k = 26, 11w at k = 33. The same run reproduces f_k(2w) of Proposition 11 and f_k(2k+5) for every 6 ≤ k ≤ 25. k ≥ 40 needs over 10⁹ states and was not attempted.
 - Any statement about Conjecture 39 beyond the k = 50 rotation.
 - Prior work: Haralambis (1977) was not read; the Liu–Robinson content is from a fetched summary quoted in note 206. The literature search was not exhaustive.
 
